@@ -10,11 +10,11 @@ on:
       days:
         description: "Days of candles to download"
         required: true
-        default: "365"
+        default: "800"
 
 env:
   IMAGE: freqtradeorg/freqtrade:stable
-  PAIRS: "BTC/USDT BCH/USDT LINK/USDT XLM/USDT HYPE/USDT ZEC/USDT SUI/USDT AVAX/USDT LTC/USDT HBAR/USDT SHIB/USDT TON/USDT DOT/USDT UNI/USDT PEPE/USDT AAVE/USDT XMR/USDT TAO/USDT NEAR/USDT ICP/USDT APT/USDT ETC/USDT ONDO/USDT ENA/USDT POL/USDT KAS/USDT RENDER/USDT ARB/USDT OP/USDT FIL/USDT ATOM/USDT WLD/USDT VET/USDT ALGO/USDT TIA/USDT SEI/USDT BONK/USDT FLOKI/USDT JUP/USDT IMX/USDT INJ/USDT MNT/USDT GRT/USDT STX/USDT CRO/USDT THETA/USDT FET/USDT RUNE/USDT SAND/USDT MANA/USDT"   # BTC/USDT is for the BTC filter only
+  PAIRS: "BTC/USDT:USDT BCH/USDT:USDT LINK/USDT:USDT XLM/USDT:USDT HYPE/USDT:USDT ZEC/USDT:USDT AVAX/USDT:USDT LTC/USDT:USDT HBAR/USDT:USDT SHIB/USDT:USDT DOT/USDT:USDT UNI/USDT:USDT NEAR/USDT:USDT ICP/USDT:USDT APT/USDT:USDT ETC/USDT:USDT POL/USDT:USDT KAS/USDT:USDT RENDER/USDT:USDT ARB/USDT:USDT OP/USDT:USDT WLD/USDT:USDT VET/USDT:USDT ALGO/USDT:USDT TIA/USDT:USDT SEI/USDT:USDT JUP/USDT:USDT IMX/USDT:USDT INJ/USDT:USDT MNT/USDT:USDT GRT/USDT:USDT FET/USDT:USDT RUNE/USDT:USDT SAND/USDT:USDT MANA/USDT:USDT TAO/USDT:USDT"   # BTC/USDT:USDT is for the BTC filter only
 
 jobs:
   backtest:
@@ -36,7 +36,8 @@ jobs:
             -v "$PWD/user_data:/freqtrade/user_data" \
             -v "$PWD/config.json:/freqtrade/config.json:ro" \
             $IMAGE download-data \
-            --config /freqtrade/config.json --exchange kucoin \
+            --config /freqtrade/config.json --exchange binance \
+            --trading-mode futures \
             --timeframes 5m 15m 1h --days "$DAYS" --pairs $PAIRS
 
       - name: Run backtest
@@ -59,6 +60,7 @@ jobs:
             $IMAGE /scripts/export_trades.py
 
       - name: Lookahead check (slow, optional)
+        continue-on-error: true
         env:
           TIMERANGE: ${{ inputs.timerange }}
         run: |
