@@ -36,7 +36,7 @@ jobs:
             -v "$PWD/user_data:/freqtrade/user_data" \
             -v "$PWD/config.json:/freqtrade/config.json:ro" \
             $IMAGE download-data \
-            --config /freqtrade/config.json --exchange binance \
+            --config /freqtrade/config.json --exchange kucoin \
             --trading-mode futures \
             --timeframes 5m 15m 1h --days "$DAYS" --pairs $PAIRS
 
