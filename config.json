@@ -1,0 +1,11 @@
+{
+  "max_open_trades": 10,
+  "stake_currency": "USDT",
+  "stake_amount": 200,
+  "dry_run": true,
+  "exchange": {
+    "name": "binance",
+    "pair_whitelist": ["ETH/USDT", "SOL/USDT"],
+    "pair_blacklist": []
+  }
+}
