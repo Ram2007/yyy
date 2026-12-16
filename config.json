@@ -25,7 +25,7 @@
     "price_last_balance": 0.0
   },
   "exchange": {
-    "name": "bybit",
+    "name": "okx",
     "pair_whitelist": [
       "BCH/USDT:USDT",
       "LINK/USDT:USDT",
