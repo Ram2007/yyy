@@ -3,8 +3,7 @@
   "stake_currency": "USDT",
   "stake_amount": 200,
   "dry_run": true,
-  "trading_mode": "futures",
-  "margin_mode": "isolated",
+ 
   "unfilledtimeout": {
     "entry": 10,
     "exit": 10,
