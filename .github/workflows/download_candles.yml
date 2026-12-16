@@ -1,0 +1,57 @@
+name: Download candles (run once)
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days of candles to download (must cover the backtest timerange plus warm-up)"
+        required: true
+        default: "800"
+
+permissions:
+  contents: write
+
+env:
+  IMAGE: freqtradeorg/freqtrade:stable
+  PAIRS: "BTC/USDT:USDT BCH/USDT:USDT LINK/USDT:USDT XLM/USDT:USDT HYPE/USDT:USDT ZEC/USDT:USDT AVAX/USDT:USDT LTC/USDT:USDT HBAR/USDT:USDT SHIB/USDT:USDT DOT/USDT:USDT UNI/USDT:USDT NEAR/USDT:USDT ICP/USDT:USDT APT/USDT:USDT ETC/USDT:USDT POL/USDT:USDT KAS/USDT:USDT RENDER/USDT:USDT ARB/USDT:USDT OP/USDT:USDT WLD/USDT:USDT VET/USDT:USDT ALGO/USDT:USDT TIA/USDT:USDT SEI/USDT:USDT JUP/USDT:USDT IMX/USDT:USDT INJ/USDT:USDT MNT/USDT:USDT GRT/USDT:USDT FET/USDT:USDT RUNE/USDT:USDT SAND/USDT:USDT MANA/USDT:USDT TAO/USDT:USDT"
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make user_data writable by the container user
+        run: |
+          mkdir -p user_data/data
+          sudo chown -R 1000:1000 user_data
+
+      - name: Download candles (5m, 15m, 1h)
+        env:
+          DAYS: ${{ inputs.days }}
+        run: |
+          docker run --rm \
+            -v "$PWD/user_data:/freqtrade/user_data" \
+            -v "$PWD/config.json:/freqtrade/config.json:ro" \
+            $IMAGE download-data \
+            --config /freqtrade/config.json --exchange okx \
+            --trading-mode futures \
+            --timeframes 5m 15m 1h --days "$DAYS" --pairs $PAIRS
+
+      - name: Package candles
+        env:
+          DAYS: ${{ inputs.days }}
+        run: |
+          cd user_data
+          zip -qr ../candles.zip data
+          cd ..
+          echo "Downloaded ${DAYS} days on $(date -u +%Y-%m-%d)" > candles_info.txt
+
+      - name: Store candles as a GitHub Release (replaces the previous copy)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view candles >/dev/null 2>&1 || \
+            gh release create candles --title "Candle data" --notes "Candle data for backtests. Updated by the Download candles workflow."
+          gh release upload candles candles.zip candles_info.txt --clobber
