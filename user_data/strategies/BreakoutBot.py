@@ -27,7 +27,7 @@ class BreakoutBot(IStrategy):
 
     # ---------- 1H: swing structure (2 candles each side, confirmed 2 bars late) ----------
     @informative("1h")
-    def populate_indicators_1h(self, df: DataFrame) -> DataFrame:
+    def populate_indicators_1h(self, df: DataFrame, metadata: dict) -> DataFrame:
         h, l = df["high"], df["low"]
         is_sh = (h == h.rolling(5, center=True).max()).shift(2, fill_value=False)
         is_sl = (l == l.rolling(5, center=True).min()).shift(2, fill_value=False)
@@ -38,7 +38,7 @@ class BreakoutBot(IStrategy):
 
     # ---------- 15M: breakout of the 50-candle high, ignoring the last 3 ----------
     @informative("15m")
-    def populate_indicators_15m(self, df: DataFrame) -> DataFrame:
+    def populate_indicators_15m(self, df: DataFrame, metadata: dict) -> DataFrame:
         level = df["high"].shift(3).rolling(50).max()
         df["level"] = level
         broke = df["close"] > level
@@ -58,8 +58,8 @@ class BreakoutBot(IStrategy):
         df["obv"] = ta.OBV(df)
         df["obv_ema20"] = ta.EMA(df["obv"], timeperiod=20)
 
-        # Coin filters: 24h change (288 x 5m candles) and 24h volume relative to BTC
-        df["chg24"] = df["close"].pct_change(288)
+        # Coin filters: 24h change (288 x 5m candles) an
+df["chg24"] = df["close"].pct_change(288)
         df["qvol24"] = (df["close"] * df["volume"]).rolling(288).sum()
 
         btc1h = self.dp.get_pair_dataframe("BTC/USDT", "1h")
