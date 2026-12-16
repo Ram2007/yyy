@@ -77,17 +77,22 @@ class BreakoutBot(IStrategy):
         return df
 
     def populate_entry_trend(self, df: DataFrame, metadata: dict) -> DataFrame:
+        trend_ok_1h = df["trend_ok_1h"].fillna(False).astype(bool)
+        fresh_15m = df["fresh_15m"].fillna(False).astype(bool)
+        extended_15m = df["extended_15m"].fillna(False).astype(bool)
+        btc_ok = df["btc_ok"].fillna(False).astype(bool)
+
         df.loc[
-            df["trend_ok_1h"]
-            & df["fresh_15m"]
-            & ~df["extended_15m"]
+            trend_ok_1h
+            & fresh_15m
+            & ~extended_15m
             & (df["close"] > df["ema26"])
             & (df["ema12"] > df["ema26"])
             & df["rsi"].between(52, 78)
             & (df["rsi"] > df["rsi"].shift(1))
             & (df["macd"] > df["macdsignal"])
             & (df["obv"] > df["obv_ema20"])
-            & df["btc_ok"]
+            & btc_ok
             & df["chg24"].between(-0.15, 0.20)
             & df["volratio"].between(0.002, 0.05),
             "enter_long",
