@@ -3,7 +3,8 @@
   "stake_currency": "USDT",
   "stake_amount": 200,
   "dry_run": true,
- 
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
   "unfilledtimeout": {
     "entry": 10,
     "exit": 10,
@@ -24,7 +25,7 @@
     "price_last_balance": 0.0
   },
   "exchange": {
-    "name": "kucoin",
+    "name": "bybit",
     "pair_whitelist": [
       "BCH/USDT:USDT",
       "LINK/USDT:USDT",
