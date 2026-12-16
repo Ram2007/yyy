@@ -58,8 +58,7 @@ class BreakoutBot(IStrategy):
         df["obv"] = ta.OBV(df)
         df["obv_ema20"] = ta.EMA(df["obv"], timeperiod=20)
 
-        # Coin filters: 24h change (288 x 5m candles) and 24h volume relative to BTC
-        df["chg24"] = df["close"].pct_change(288)
+        # Coin filter: 24h volume relative to BTC
         df["qvol24"] = (df["close"] * df["volume"]).rolling(288).sum()
 
         btc1h = self.dp.get_pair_dataframe("BTC/USDT", "1h")
@@ -93,7 +92,6 @@ class BreakoutBot(IStrategy):
             & (df["macd"] > df["macdsignal"])
             & (df["obv"] > df["obv_ema20"])
             & btc_ok
-            & df["chg24"].between(-0.15, 0.20)
             & df["volratio"].between(0.002, 0.05),
             "enter_long",
         ] = 1
