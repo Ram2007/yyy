@@ -1,0 +1,75 @@
+name: Backtest BreakoutBot
+
+on:
+  workflow_dispatch:
+    inputs:
+      timerange:
+        description: "Backtest period, e.g. 20250101-20261201"
+        required: true
+        default: "20250101-20261201"
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: freqtradeorg/freqtrade:stable
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch stored candles from the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view candles >/dev/null 2>&1; then
+            echo "No candle data found. Run the 'Download candles' workflow first."
+            exit 1
+          fi
+          mkdir -p user_data/backtest_results /tmp/candles
+          gh release download candles --pattern candles.zip --dir /tmp/candles --clobber
+          gh release download candles --pattern candles_info.txt --dir /tmp/candles --clobber
+          unzip -q /tmp/candles/candles.zip -d user_data
+          cat /tmp/candles/candles_info.txt
+          sudo chown -R 1000:1000 user_data
+
+      - name: Run backtest
+        env:
+          TIMERANGE: ${{ inputs.timerange }}
+        run: |
+          docker run --rm \
+            -v "$PWD/user_data:/freqtrade/user_data" \
+            -v "$PWD/config.json:/freqtrade/config.json:ro" \
+            $IMAGE backtesting \
+            --config /freqtrade/config.json --strategy BreakoutBot \
+            --timeframe 5m --timerange "$TIMERANGE" \
+            --export trades --breakdown month
+
+      - name: Export trades to CSV
+        run: |
+          docker run --rm --entrypoint python3 \
+            -v "$PWD/user_data:/freqtrade/user_data" \
+            -v "$PWD/scripts:/scripts:ro" \
+            $IMAGE /scripts/export_trades.py
+
+      - name: Lookahead check (slow, optional)
+        continue-on-error: true
+        env:
+          TIMERANGE: ${{ inputs.timerange }}
+        run: |
+          docker run --rm \
+            -v "$PWD/user_data:/freqtrade/user_data" \
+            -v "$PWD/config.json:/freqtrade/config.json:ro" \
+            $IMAGE lookahead-analysis \
+            --config /freqtrade/config.json --strategy BreakoutBot \
+            --timerange "$TIMERANGE"
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-${{ inputs.timerange }}
+          path: user_data/backtest_results/
+          retention-days: 30
