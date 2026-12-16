@@ -23,7 +23,7 @@ class BreakoutBot(IStrategy):
     startup_candle_count = 400
 
     def informative_pairs(self):
-        return [("BTC/USDT", "1h")]
+        return [("BTC/USDT:USDT", "1h")]
 
     # ---------- 1H: swing structure (2 candles each side, confirmed 2 bars late) ----------
     @informative("1h")
@@ -64,7 +64,7 @@ class BreakoutBot(IStrategy):
         df["chg24"] = df["close"].pct_change(288)
 
         # BTC filter (1H returns)
-        btc1h = self.dp.get_pair_dataframe("BTC/USDT", "1h")
+        btc1h = self.dp.get_pair_dataframe("BTC/USDT:USDT", "1h")
         btc1h["btc_ret_4h"] = btc1h["close"].pct_change(4)
         btc1h["btc_ret_1h"] = btc1h["close"].pct_change(1)
         df = merge_informative_pair(df, btc1h[["date", "btc_ret_4h", "btc_ret_1h"]],
